@@ -5,9 +5,6 @@ on:
     branches: [main, "arena/**"]
   pull_request:
 
-permissions:
-  contents: write
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -50,21 +47,6 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew testDebugUnitTest --no-daemon --stacktrace 2>&1 | tee -a /tmp/build.log
-
-      # Temporary debugging channel: this sandbox cannot read Actions logs,
-      # so a failure is pushed back to the branch as ci-build.log.
-      - name: Publish build log on failure
-        if: failure()
-        shell: bash
-        env:
-          GIT_BRANCH: ${{ github.ref_name }}
-        run: |
-          tail -n 300 /tmp/build.log > ci-build.log 2>/dev/null || echo "no log captured" > ci-build.log
-          git config user.name "syinix-ci"
-          git config user.email "ci@syinix.remote"
-          git add -f ci-build.log
-          git commit -m "CI: attach build failure log [skip ci]"
-          git push origin "HEAD:${GIT_BRANCH}"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
