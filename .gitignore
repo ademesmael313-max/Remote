@@ -11,3 +11,6 @@ captures/
 .cxx/
 *.apk
 *.aab
+
+# CI debug output
+ci-build.log

@@ -70,6 +70,10 @@ A complete Android Studio project (Kotlin + Jetpack Compose) built specially for
 ./gradlew installDebug           # install directly on connected phone
 ```
 
+### Download the APK without building it
+Every push runs **GitHub Actions** (`.github/workflows/android.yml`): it compiles the debug APK and runs the unit tests.
+Go to **Actions → latest run → Artifacts → `syinix-remote-debug-apk`**, download, copy to your phone and install (allow "Install unknown apps").
+
 ### Project structure
 ```
 Remote/
