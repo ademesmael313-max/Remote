@@ -2,13 +2,16 @@ package com.syinix.remote
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.Podcasts
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -28,8 +31,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.syinix.remote.ui.ConnectScreen
+import com.syinix.remote.ui.AndroidScreen
 import com.syinix.remote.ui.RemoteScreen
+import com.syinix.remote.ui.SetupScreen
 import com.syinix.remote.ui.theme.SyinixBg
 import com.syinix.remote.ui.theme.SyinixRemoteTheme
 import com.syinix.remote.ui.theme.SyinixSurface
@@ -38,14 +42,15 @@ import com.syinix.remote.ui.viewmodel.RemoteViewModel
 
 private enum class Tab(val label: String, val icon: ImageVector) {
     REMOTE("Remote", Icons.Filled.Podcasts),
-    CONNECT("Connect", Icons.Filled.Settings),
+    SETUP("Setup", Icons.Filled.Settings),
+    ANDROID("Android TV", Icons.Filled.Android),
 }
 
 class MainActivity : ComponentActivity() {
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { /* Permissions are best-effort; app works without them except voice */ }
+    ) { /* Voice search / Wi-Fi scan degrade gracefully without them. */ }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,7 +68,9 @@ class MainActivity : ComponentActivity() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             needed += Manifest.permission.RECORD_AUDIO
         }
-        if (android.os.Build.VERSION.SDK_INT <= 32 &&
+        // Wi-Fi scan needs location only up to Android 12; the IP itself is read
+        // from network interfaces, so this is best-effort.
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2 &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
         ) {
             needed += Manifest.permission.ACCESS_FINE_LOCATION
@@ -98,13 +105,11 @@ private fun SyinixApp(viewModel: RemoteViewModel = viewModel()) {
             }
         },
     ) { padding ->
-        androidx.compose.foundation.layout.Box(Modifier.padding(padding)) {
+        Box(Modifier.padding(padding)) {
             when (tab) {
-                Tab.REMOTE -> RemoteScreen(
-                    viewModel = viewModel,
-                    onGoConnect = { tab = Tab.CONNECT },
-                )
-                Tab.CONNECT -> ConnectScreen(viewModel = viewModel)
+                Tab.REMOTE -> RemoteScreen(viewModel = viewModel, onGoSetup = { tab = Tab.SETUP })
+                Tab.SETUP -> SetupScreen(viewModel = viewModel)
+                Tab.ANDROID -> AndroidScreen(viewModel = viewModel)
             }
         }
     }

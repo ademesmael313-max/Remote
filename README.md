@@ -1,8 +1,13 @@
 # Syinix Remote — Android TV Remote Control App
 
-**Control your Syinix Android TV from your phone. No lost remote needed.**
+**Control your Syinix TV from your phone. No lost remote needed.**
 
-A complete Android Studio project (Kotlin + Jetpack Compose) built specially for **Syinix TVs** — both modern Android models (2021+, e.g. 32A1S, 43", 55FIS) and older IR-only models (RC-201BV).
+A complete Android Studio project (Kotlin + Jetpack Compose) built specially for **Syinix TVs**.
+
+Most Syinix sets sold are **not Android** — they are plain LED/LCD or "smart" models on TCL / Hisense / MTK
+boards. Those TVs have no Android, no ADB and no network control protocol: **infrared is the only signal
+they accept**. So this app is built **IR-first**, with the Wi-Fi/ADB path kept for the Android models
+(and for a TV driven through an Android TV stick).
 
 ![Platform](https://img.shields.io/badge/Android%20Studio-Kotlin%20%2B%20Compose-blue)
 ![Min SDK](https://img.shields.io/badge/Min%20SDK-26%20(Android%208.0)-green)
@@ -12,136 +17,134 @@ A complete Android Studio project (Kotlin + Jetpack Compose) built specially for
 
 ## ✨ Features
 
+### IR (works on every Syinix TV, Android or not)
+
 | Feature | How it works |
 |---|---|
-| **📶 Wi-Fi Remote (ADB)** | Connects to your Syinix Android TV over Wi-Fi (port 5555) and sends real Android key events — works on any Android Syinix TV, no IR hardware needed |
-| **🔴 IR Blaster Remote** | For phones with an IR blaster (Xiaomi, Samsung, Honor, Huawei…) — sends NEC IR codes for Syinix / TCL / Hisense profiles |
-| **🎮 Full Remote UI** | Power, D-Pad, Volume, Channel, Numbers, Media, Colour buttons, Home/Back/Menu, Source, Settings, Guide, Info |
-| **⌨️ Keyboard Input** | Type search text on your phone → appears on TV (YouTube, Play Store search…) |
-| **🎤 Voice Search** | Speak → text is sent to TV search |
-| **📺 App Shortcuts** | One-tap launch: YouTube, Netflix, Home, Settings… |
-| **🔍 Auto TV Discovery** | Scans your Wi-Fi subnet for TVs with ADB open (5555) |
-| **⏰ Wake-on-LAN** | Turn TV on over Wi-Fi using its MAC address |
-| **💾 Remembers TV** | Saves last IP, MAC and IR profile — reconnect with one tap |
-| **📳 Haptic Feedback** | Vibration on every button press |
-| **🌙 Dark Theme** | Battery-friendly, easy at night |
+| **🔴 IR blaster remote** | `ConsumerIrManager` transmits real NEC frames (38 kHz) — Power, Volume, Mute, Channel, D-Pad/OK, Media, Numbers, Colour keys, Source, Menu, Info, Guide |
+| **🔎 Code finder** | Sends real candidate codes one at a time and you stop it the instant the TV reacts — proves the code for *your* set instead of trusting a database |
+| **🧩 Per-button learning** | Once the address is known, sweep command bytes for any single button that does not work yet |
+| **🌐 NEC1 + NEC2 frames** | Classic 8-bit address (`20:62`, common on older LCD boards) and 16-bit extended address (`45EA:02`) |
+| **📳 Haptics + hold-to-repeat** | Vibration on each press; hold Volume / Channel / D-Pad to repeat |
+| **💾 Saves learned codes** | Your discovered profile survives restarts |
+
+### Wi-Fi (only on Syinix models running Android TV)
+
+| Feature | How it works |
+|---|---|
+| **📶 Wi-Fi remote (ADB)** | Connects to the TV on port 5555 and sends Android key events — no root, no IR hardware |
+| **🔍 Auto TV discovery** | Scans your own /24 subnet for devices with ADB open |
+| **⌨️ Keyboard input** | Type on the phone, appears in the TV's search boxes |
+| **🎤 Voice search** | Speak → search runs on the TV |
+| **📺 App shortcuts** | One tap: YouTube, Netflix, Play Store |
+| **⏰ Wake-on-LAN** | Magic packet by MAC address |
+
+> Greyed-out keys in the app are genuinely impossible, and tapping one tells you why
+> (no IR code learned, or an Android-only feature on a non-Android TV).
 
 ---
 
-## 📱 Which mode should I use?
+## 📱 Which mode is for me?
 
-### Use **Wi-Fi (ADB)** if:
-- Your Syinix TV is a **Smart / Android TV** (2021 or newer, has Wi-Fi + Settings app)
-- Your phone has **no IR blaster** (most Samsung/Pixel phones)
-- You want keyboard + voice + app launching
+| Your TV | Your phone | Use |
+|---|---|---|
+| Non-Android Syinix LED/LCD (pre-2021, IR-only remote) | Has an IR blaster | **IR mode** — run the code finder once |
+| Non-Android Syinix | No IR blaster (most Pixel/Samsung) | Phone cannot send IR. Workarounds below |
+| Syinix Android TV (≈2021+, Bluetooth voice remote) | Any | **Wi-Fi (ADB)** for full features, IR as backup |
+| Non-Android Syinix + Android TV stick in HDMI | Any | **Wi-Fi (ADB)** pointed at the *stick's* IP; HDMI-CEC handles the TV |
 
-### Use **IR Blaster** if:
-- Your phone has an **IR blaster** — check: Xiaomi Redmi Note / Poco, Samsung (older), Honor, Huawei, Infinix (some), Tecno (some)
-- Your TV is an **older Syinix** (IR-only, remote RC-201BV)
-- TV is fully powered off (ADB can't wake a fully-off TV — IR can)
+**Phones with an IR emitter:** Xiaomi Redmi Note / Poco series, some Infinix & Tecno, Honor, older
+Samsung and Huawei models. Check in the **Setup** tab — the app detects the hardware and tells you.
 
-> **Tip:** The app supports both at the same time. Connect Wi-Fi for daily use, keep IR as backup for Power ON.
+### If your phone has no IR blaster
+1. **Android TV stick** (cheapest real fix) — plug into HDMI, enable USB debugging on the stick, and
+   this app controls the stick over Wi-Fi; the TV follows via HDMI-CEC.
+2. **Wi-Fi IR blaster** (Broadlink RM Mini 3, Xiaomi MIR-2) — an IR sender on your network.
+3. A universal remote programmed with Syinix codes (912 / 013 / 0043).
 
 ---
 
-## 🚀 Open in Android Studio (5 minutes)
+## 🔴 IR mode: getting it working
 
-### Requirements
+### Step 1 — pick a profile
+**Setup → Active code profile.** Presets: **Syinix IR (912)**, **Syinix / TCL (013)**, **Hisense board**.
+Tap *Test Power* / *Test Vol +* pointing the phone's **top edge** at the TV's sensor (bottom-right bezel
+or behind the logo), from under 3 m.
+
+### Step 2 — if no preset reacts, find the real code
+"912", "013" and "0043" are **labels inside a universal remote's own database, not IR codes** — the TV
+never stores them. So use the finder:
+
+1. **Setup → Find your TV's codes → Search Power** (or *Search Vol +* — the volume bar appears and the
+   TV stays on, which is easier)
+2. The app sends candidates every ~1.4 s (addresses proven on TCL/Hisense/MTK boards first, then all
+   classic 8-bit NEC addresses in exhaustive mode)
+3. **Tap "It worked!" the moment the TV reacts** — that code is saved as a custom profile
+4. Repeat for any grey key with **Learn the buttons that don't work**
+
+### Step 3 — use it
+Open the **Remote** tab. Learned keys stay enabled; keys with no code stay grey until learned.
+
+---
+
+## 📶 Wi-Fi mode (Android Syinix models)
+
+1. **TV:** Settings → About → tap **Build number / Android TV version 7×** → Developer options →
+   **USB debugging ON**
+2. TV and phone on the **same Wi-Fi**. TV IP: Settings → Network → your connection → IP address
+3. **Android TV tab** → enter the IP → **Connect** → approve *"Allow USB debugging?"* on the TV
+4. **Test Volume +** → then use the Remote tab
+
+> 🇪🇹 **አማርኛ:** አንድሮይድ ያልሆነ ሲኒክስ ቲቪ በ Wi-Fi ሊታዝ አይችልም — ኢንፍራሬድ (IR) ብቻ ነው የሚሰራው።
+> ስልክዎ IR ካልለው Android TV stick በ HDMI ይጫኑ።
+
+---
+
+## 🚀 Open in Android Studio
+
 - **Android Studio** Hedgehog (2023.1) or newer — [download](https://developer.android.com/studio)
-- JDK 17 (bundled with Android Studio)
-- An Android phone (Android 8.0 / API 26 or newer)
+- JDK 17 (bundled), Android phone (Android 8.0 / API 26+)
 
-### Steps
-1. **Download / clone** this repo:
-   ```bash
-   git clone https://github.com/ademesmael313-max/Remote.git
-   cd Remote
-   ```
-2. Open **Android Studio** → **File → Open…** → select the `Remote` folder → **OK**
-3. Wait for Gradle sync (first time downloads dependencies — needs internet)
-4. Plug in your phone (USB debugging ON) **or** use an Emulator (Pixel, API 34)
-5. Click **▶ Run** (`Shift+F10`)
-
-> **No Gradle installed?** The Gradle wrapper is committed (`gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar`) and pinned to **Gradle 8.7** — Android Studio and `./gradlew` download it automatically. You do **not** need to install Gradle separately.
-
-### Build APK from command line
 ```bash
-./gradlew assembleDebug          # APK → app/build/outputs/apk/debug/app-debug.apk
-./gradlew installDebug           # install directly on connected phone
+git clone https://github.com/ademesmael313-max/Remote.git
+cd Remote
+```
+Then **File → Open…** → select the folder → wait for Gradle sync → **▶ Run**.
+
+The Gradle wrapper is committed (`gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar`,
+Gradle **8.7**), so command-line and CI builds work with nothing installed:
+
+```bash
+./gradlew assembleDebug          # → app/build/outputs/apk/debug/app-debug.apk
+./gradlew testDebugUnitTest      # IR encoder / finder / profile tests
+./gradlew installDebug
 ```
 
 ### Download the APK without building it
-Every push runs **GitHub Actions** (`.github/workflows/android.yml`): it compiles the debug APK and runs the unit tests.
-Go to **Actions → latest run → Artifacts → `syinix-remote-debug-apk`**, download, copy to your phone and install (allow "Install unknown apps").
+Every push runs **GitHub Actions** (`.github/workflows/android.yml`): it compiles the debug APK and runs
+the unit tests. Go to **Actions → latest run → Artifacts → `syinix-remote-debug-apk`**, copy it to your
+phone and install (allow "Install unknown apps").
 
 ### Project structure
 ```
-Remote/
-├── app/
-│   ├── build.gradle.kts
-│   └── src/main/
-│       ├── AndroidManifest.xml
-│       └── java/com/syinix/remote/
-│           ├── MainActivity.kt            ← entry point
-│           ├── data/
-│           │   ├── IrCodes.kt             ← Syinix NEC IR codes (3 profiles)
-│           │   ├── KeyEventMap.kt         ← button → Android keycode
-│           │   └── PreferencesRepository.kt
-│           ├── ir/
-│           │   ├── IrController.kt        ← ConsumerIrManager wrapper
-│           │   └── NecEncoder.kt          ← NEC protocol encoder
-│           ├── network/
-│           │   ├── AdbController.kt       ← ADB over Wi-Fi (dadb)
-│           │   ├── NetworkScanner.kt      ← find TV on your Wi-Fi
-│           │   └── WakeOnLan.kt
-│           └── ui/
-│               ├── ConnectScreen.kt       ← connect + IR test + instructions
-│               ├── RemoteScreen.kt        ← the remote itself
-│               ├── components/            ← DPad, RemoteButton
-│               ├── theme/
-│               └── viewmodel/RemoteViewModel.kt
-├── build.gradle.kts
-├── settings.gradle.kts
-└── gradle/libs.versions.toml
+app/src/main/java/com/syinix/remote/
+├── MainActivity.kt                  ← 3 tabs: Remote · Setup · Android TV
+├── data/
+│   ├── KeyEventMap.kt               ← button → Android keycode (Wi-Fi mode)
+│   ├── IrCodes.kt                   ← IrProfile + 3 Syinix presets
+│   ├── CustomIrProfile.kt           ← serialise learned codes
+│   └── PreferencesRepository.kt     ← DataStore
+├── ir/
+│   ├── NecEncoder.kt                ← NEC1/NEC2 frame encoder
+│   ├── CodeFinder.kt                ← candidate generation + search session
+│   └── IrController.kt              ← ConsumerIrManager wrapper
+├── network/                         ← AdbController, NetworkScanner, WakeOnLan
+└── ui/
+    ├── RemoteScreen.kt              ← the remote (grey = impossible, with reason)
+    ├── SetupScreen.kt               ← IR profiles + code finder
+    ├── AndroidScreen.kt             ← Wi-Fi/ADB, discovery, WOL
+    └── components/ theme/ viewmodel/
 ```
-
----
-
-## 📺 Connect to your Syinix TV (Wi-Fi mode)
-
-### Step 1 — On the TV: enable USB debugging
-1. TV: **Settings → About / Device Preferences → Android TV version** — tap it **7 times** until *"You are now a developer!"*
-2. **Settings → System → Developer options → USB debugging → ON**
-   - If you don't see Developer options: **Settings → Device Preferences → About → Build** (tap 7×)
-3. Connect TV to the **same Wi-Fi** as your phone. Note the TV's IP:
-   **Settings → Network & Internet → Wi-Fi → [your network] → IP address** (e.g. `192.168.1.50`)
-
-> 🇪🇹 **አማርኛ:** ቲቪውን ላይ Settings → About → Android TV version ን 7 ጊዜ ይጫኑ። Developer options ይከፈታል። USB debugging ን ያብሩ። ቲቪውን ከስልክዎ ጋር አንድ Wi-Fi ላይ ያገናኙ።
-
-### Step 2 — In the app
-1. Open **Syinix Remote** → **Connect** tab
-2. Tap **🔍 Scan Wi-Fi** — your TV should appear (or type its IP manually)
-3. Tap **Connect** → on the TV a popup appears: *"Allow USB debugging?"* → tick **Always allow** → **OK**
-4. Tap **Test Volume +** — check the TV volume goes up ✅
-5. Go to **Remote** tab — you're done! 🎉
-
-### Step 3 — Next time
-The app remembers your TV. Just open it and tap **Connect** (or it auto-connects).
-
----
-
-## 🔴 IR Mode (phones with IR blaster)
-
-1. Go to **Connect** tab → **IR Blaster** section
-2. Check *"IR blaster detected"* — if not, your phone has no IR hardware (use Wi-Fi mode)
-3. Select profile:
-   - **Syinix / TCL (45EA)** — default, most Android Syinix TVs (universal code **013** family)
-   - **Syinix Legacy (00FF)** — older Syinix RC-201BV remotes (code **912** family)
-   - **Hisense (16D0)** — alternate if the first two don't work
-4. Point phone top edge at TV → tap **Test Power** → TV should react
-5. Switch mode to **IR** on the Remote tab and control away
-
-> **Custom code:** If none of the profiles work for your exact model, open `IrCodes.kt` in Android Studio and edit the command bytes — or use the **Custom IR Code** field in the app to try any NEC hex code (format `ADDR:CMD`, e.g. `45EA:02`).
 
 ---
 
@@ -149,26 +152,25 @@ The app remembers your TV. Just open it and tap **Connect** (or it auto-connects
 
 | Problem | Fix |
 |---|---|
-| TV not found in scan | Same Wi-Fi? Router AP isolation OFF? Type IP manually. Check TV IP in Settings → Network |
-| "Allow debugging" never shows | Re-enable USB debugging on TV, tap Connect again, wait 10s |
-| Connects but buttons do nothing | Tap **Test Volume +** — if TV doesn't react, your Syinix firmware may block ADB; use IR mode instead |
-| IR not detected | Your phone has no IR blaster. Use Wi-Fi mode. (IR phones: Xiaomi Redmi/Poco, Honor, older Samsung/Huawei) |
-| TV turned fully off, Wi-Fi can't wake it | Normal — use IR Power, or enable Wake-on-LAN in TV settings + enter MAC in app |
-| After TV reboot, can't connect | Some Syinix firmwares reset USB debugging. Re-enable it in Developer options |
-| IP changed | Set a DHCP reservation for the TV in your router, or re-enter the new IP |
+| "No IR blaster" shown | Your phone has no emitter — no app can fix that. See the workarounds above |
+| IR sent, TV ignores it | Move closer, uncover the emitter (top edge), aim at the TV's sensor; try the other presets |
+| Finder runs, nothing reacts | Turn on **Exhaustive** — classic-NEC boards are only reached in that mode |
+| Some keys work, others grey | Expected: run *Learn the buttons that don't work* for each key |
+| Wi-Fi scan finds nothing | Normal for a non-Android TV — there is no ADB service listening |
+| Buttons do nothing in Wi-Fi mode | TV firmware may block shell input; use IR |
+| Can't power the TV on over Wi-Fi | A fully-off TV cannot be woken by ADB — use IR Power (or Wake-on-LAN where supported) |
+| TV reboots, Wi-Fi breaks | Some firmwares reset USB debugging; re-enable it |
 
 ---
 
 ## 🔐 Privacy & Security
-- No account, no ads, no tracking. Everything stays on your home Wi-Fi.
-- The ADB key is generated on your phone and stored in private app storage — never sent anywhere.
-- IR codes are bundled offline — no internet needed after install.
-
----
+- No account, no ads, no tracking. Everything stays on your phone / home Wi-Fi.
+- IR codes are bundled offline; the code finder needs no network at all.
+- The ADB RSA keypair is generated on the phone and stored in private app storage.
 
 ## 📄 License
 MIT — free to use, modify, and publish. Not affiliated with Syinix. "Syinix" and model names belong to their owners.
 
 ## 🙏 Credits
 - ADB client: [dadb](https://github.com/mobile-dev-inc/dadb) `dev.mobile:dadb:1.2.10` (Apache 2.0)
-- IR code profiles based on public TCL/Hisense/Syinix universal-remote databases (codes 013 / 912 family)
+- IR presets derived from public TCL / Hisense / Syinix universal-remote databases (codes 912 / 013 / 0043)
