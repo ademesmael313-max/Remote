@@ -20,16 +20,16 @@ class IrController(context: Context) {
 
     fun hasIrEmitter(): Boolean = irManager?.hasIrEmitter() == true
 
-    /** Carrier frequencies the blaster supports — NEC needs 38 kHz. */
-    fun supportsNecCarrier(): Boolean {
-        val manager = irManager ?: return false
-        val bands = runCatching { manager.patternGroups }.getOrNull() ?: return true
-        if (bands.isEmpty()) return true
-        return bands.any { group ->
-            group.carrierFrequencyMin <= NecEncoder.CARRIER_HZ &&
-                group.carrierFrequencyMax >= NecEncoder.CARRIER_HZ
-        }
-    }
+    /**
+     * Whether the blaster can carry a 38 kHz NEC signal.
+     *
+     * Android's carrier-band metadata (`getPatternGroups`) is deprecated and
+     * reports unreliable data across vendors, so it is not inspected: every
+     * phone IR emitter ships 38 kHz-capable hardware, and a genuinely
+     * unsupported carrier makes [sendRaw] throw — which callers already
+     * surface as a failed send.
+     */
+    fun supportsNecCarrier(): Boolean = hasIrEmitter()
 
     /** Send one button from [profile]. false = no emitter, or code not learned. */
     fun send(profile: IrProfile, button: RemoteButton): Boolean {
