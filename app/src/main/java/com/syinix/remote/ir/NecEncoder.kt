@@ -103,8 +103,11 @@ object NecEncoder {
         val parts = when {
             clean.contains(":") -> clean.split(":")
             clean.contains("-") -> clean.split("-")
+            // Bare 6 hex digits = 16-bit address + command. A bare 4 digits is
+            // rejected on purpose: it cannot be told apart from a half-typed
+            // address, and silently sending a wrong IR code is worse than
+            // asking for the separator.
             clean.length == 6 -> listOf(clean.substring(0, 4), clean.substring(4, 6))
-            clean.length == 4 -> listOf(clean.substring(0, 2), clean.substring(2, 4))
             else -> return null
         }
         if (parts.size != 2) return null

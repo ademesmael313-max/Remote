@@ -76,7 +76,9 @@ class NecEncoderTest {
     fun `parseCustomCode rejects invalid input`() {
         assertNull(NecEncoder.parseCustomCode("hello"))
         assertNull(NecEncoder.parseCustomCode("45EA"))
+        assertNull(NecEncoder.parseCustomCode("2062")) // ambiguous bare 4 digits
         assertNull(NecEncoder.parseCustomCode("ZZZZ:02"))
         assertNotNull(NecEncoder.parseCustomCode("16D0:62"))
+        assertNotNull(NecEncoder.parseCustomCode("20:62"))
     }
 }
