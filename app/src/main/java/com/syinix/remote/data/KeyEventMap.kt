@@ -17,7 +17,9 @@ enum class RemoteButton(val label: String, val adbKeyCode: Int) {
     SETTINGS("Settings", KeyEvent.KEYCODE_SETTINGS),
     SEARCH("Search", KeyEvent.KEYCODE_SEARCH),
     SOURCE("Source", KeyEvent.KEYCODE_TV_INPUT),
-    EXIT("Exit", KeyEvent.KEYCODE_EXIT),
+    // KEYCODE_EXIT is a hidden system constant; Android TV uses ESCAPE (111)
+    // for "exit / leave fullscreen", which is publicly available.
+    EXIT("Exit", KeyEvent.KEYCODE_ESCAPE),
     GUIDE("Guide", KeyEvent.KEYCODE_GUIDE),
     INFO("Info", KeyEvent.KEYCODE_INFO),
 

@@ -10,6 +10,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import java.net.Inet4Address
+import java.net.NetworkInterface
 import java.net.InetSocketAddress
 import java.net.Socket
 
@@ -25,18 +26,27 @@ data class DiscoveredDevice(val ip: String, val port: Int = 5555)
 object NetworkScanner {
 
     /**
-     * Phone's Wi-Fi IPv4 address.
-     * Uses ConnectivityManager (no runtime permission on Android 12+),
-     * falling back to the legacy Wi-Fi info on older releases.
+     * Phone's local IPv4 address.
+     * Reads the network interfaces directly (no permission, works on every
+     * Android version), falling back to the legacy Wi-Fi info.
      */
     fun localIp(context: Context): String? {
-        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-        val linkAddresses: List<android.net.LinkAddress>? =
-            cm?.getLinkProperties(cm.activeNetwork ?: return wifiFallback(context))
-                ?.addresses
-
-        linkAddresses?.firstOrNull { it.address is Inet4Address }?.address?.hostAddress?.let { return it }
+        interfaceIp()?.let { return it }
         return wifiFallback(context)
+    }
+
+    private fun interfaceIp(): String? = try {
+        NetworkInterface.getNetworkInterfaces().toList()
+            .filter { iface ->
+                iface.isUp && !iface.isLoopback &&
+                    (iface.name.startsWith("wlan") || iface.name.startsWith("eth") || iface.name.startsWith("swlan"))
+            }
+            .flatMap { it.inetAddresses.toList() }
+            .filterIsInstance<Inet4Address>()
+            .firstOrNull { !it.isLoopbackAddress && !it.isLinkLocalAddress }
+            ?.hostAddress
+    } catch (_: Exception) {
+        null
     }
 
     @Suppress("DEPRECATION")

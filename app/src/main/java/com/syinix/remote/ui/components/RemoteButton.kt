@@ -1,8 +1,8 @@
 package com.syinix.remote.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.tryAwaitRelease
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
@@ -52,24 +53,34 @@ fun RemoteButton(
             .clip(if (size > 64.dp) RoundedCornerShape(18.dp) else CircleShape)
             .background(background)
             .pointerInput(label, repeatOnLongPress) {
-                detectTapGestures(
-                    onPress = {
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onPress()
-                        if (!repeatOnLongPress) return@detectTapGestures
-                        // Hold to repeat: start after 450ms, fire every 120ms,
-                        // stop as soon as the finger lifts (or the gesture dies).
-                        val job: Job = scope.launch {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onPress()
+
+                    // Hold to repeat: start after 450ms, fire every 120ms,
+                    // stop as soon as the finger lifts (or the gesture dies).
+                    val job: Job? = if (repeatOnLongPress) {
+                        scope.launch {
                             delay(450)
                             while (isActive) {
                                 onPress()
                                 delay(120)
                             }
                         }
-                        tryAwaitRelease()
+                    } else {
+                        null
+                    }
+
+                    if (job != null) {
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Main)
+                            if (event.changes.none { it.pressed }) break
+                            if (event.changes.any { it.isConsumed }) break
+                        }
                         job.cancel()
-                    },
-                )
+                    }
+                }
             },
         contentAlignment = Alignment.Center,
     ) {
