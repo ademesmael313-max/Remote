@@ -389,8 +389,10 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
     fun testActiveProfile(button: RemoteButton = RemoteButton.POWER) {
         val sent = ir.send(_activeProfile.value, button)
         _message.value = when {
-            !_hasIr.value -> "No IR blaster on this phone. Use Wi-Fi mode (Android models) or an IR bridge."
-            !_supportsNec.value -> "This blaster does not report 38 kHz support, but try anyway."
+            !_hasIr.value ->
+                UiMessage("No IR blaster on this phone. Use Wi-Fi mode (Android models) or an IR bridge.", isError = true)
+            !_supportsNec.value ->
+                UiMessage("This blaster does not report 38 kHz support, but try anyway.")
             sent -> UiMessage("IR sent (${_activeProfile.value.displayName}) — did the TV react?")
             else -> UiMessage("No code for ${button.label} in ${_activeProfile.value.displayName} — learn it.", isError = true)
         }

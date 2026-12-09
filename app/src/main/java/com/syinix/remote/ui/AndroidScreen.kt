@@ -76,7 +76,7 @@ fun AndroidScreen(viewModel: RemoteViewModel) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Card(colors = CardDefaults.cardColors(containerColor = SyinixSurface)) {
-            Column(Modifier.padding(16.dp), Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("⚠ Requires Android TV", color = SyinixTextDim)
                 Text(
                     "This page talks to the TV over ADB (port 5555). ADB only exists on Android, so:\n" +
@@ -86,7 +86,7 @@ fun AndroidScreen(viewModel: RemoteViewModel) {
                         "then drives the TV over HDMI-CEC.",
                     color = SyinixTextDim,
                 )
-                Row(Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = { viewModel.setMode(ControlMode.WIFI_ADB) },
                         enabled = adbState == AdbState.CONNECTED,
@@ -100,7 +100,7 @@ fun AndroidScreen(viewModel: RemoteViewModel) {
         }
 
         Card(colors = CardDefaults.cardColors(containerColor = SyinixSurface)) {
-            Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Connect over Wi-Fi", color = SyinixTextDim)
                 Text(
                     "1. TV: Settings → About → tap Build number 7× → Developer options → USB debugging ON\n" +
@@ -116,7 +116,7 @@ fun AndroidScreen(viewModel: RemoteViewModel) {
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Row(Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = { viewModel.connect(ipText) },
                         enabled = adbState != AdbState.CONNECTING && adbState != AdbState.WAITING_FOR_TV_APPROVAL,
@@ -124,7 +124,7 @@ fun AndroidScreen(viewModel: RemoteViewModel) {
                     ) { Text("Connect") }
                     OutlinedButton(onClick = { viewModel.disconnect() }) { Text("Disconnect") }
                 }
-                Row(Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { viewModel.scan() }, enabled = !scanning) {
                         Text(if (scanning) "Scanning…" else "🔍 Scan Wi-Fi")
                     }
@@ -143,7 +143,7 @@ fun AndroidScreen(viewModel: RemoteViewModel) {
                 if (adbState == AdbState.ERROR) adbError?.let { Text(it, color = SyinixTextDim) }
                 probeResult?.let { Text(it, color = SyinixTextDim) }
                 devices.forEach { device ->
-                    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("📺 ${device.ip}:${device.port}")
                         TextButton(onClick = { ipText = device.ip; viewModel.connect(device.ip) }) {
                             Text("Connect", color = SyinixBlue)
@@ -156,7 +156,7 @@ fun AndroidScreen(viewModel: RemoteViewModel) {
         }
 
         Card(colors = CardDefaults.cardColors(containerColor = SyinixSurface)) {
-            Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Wake on LAN", color = SyinixTextDim)
                 Text(
                     "Most non-Android Syinix TVs do not support WOL at all — for those, IR Power is the only way " +
@@ -178,7 +178,7 @@ fun AndroidScreen(viewModel: RemoteViewModel) {
         }
 
         Card(colors = CardDefaults.cardColors(containerColor = SyinixSurface)) {
-            Column(Modifier.padding(16.dp), Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("❓ Troubleshooting", color = SyinixTextDim)
                 Text(
                     "• Port 5555 closed + no IR menu on TV → it is not Android; use IR mode.\n" +

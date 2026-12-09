@@ -86,7 +86,7 @@ fun SetupScreen(viewModel: RemoteViewModel) {
     ) {
         // ---------- 1. Hardware ----------
         Card(colors = CardDefaults.cardColors(containerColor = SyinixSurface)) {
-            Column(Modifier.padding(16.dp), Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("1 · Your hardware", color = SyinixTextDim)
                 Text(
                     if (hasIr) "✅ This phone has an IR blaster${if (supportsNec) " with 38 kHz support — it can control your TV."
@@ -105,7 +105,7 @@ fun SetupScreen(viewModel: RemoteViewModel) {
                         color = SyinixTextDim,
                     )
                 }
-                Row(Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
                         selected = mode == ControlMode.IR,
                         onClick = { viewModel.setMode(ControlMode.IR) },
@@ -127,7 +127,7 @@ fun SetupScreen(viewModel: RemoteViewModel) {
 
         // ---------- 2. Code finder ----------
         Card(colors = CardDefaults.cardColors(containerColor = SyinixSurface)) {
-            Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("2 · Find your TV's codes", color = SyinixTextDim)
                 Text(
                     "Universal-remote numbers like 912 / 013 / 0043 are labels inside a remote's own database — " +
@@ -136,7 +136,10 @@ fun SetupScreen(viewModel: RemoteViewModel) {
                         "for YOUR set.",
                     color = SyinixTextDim,
                 )
-                Row(Arrangement.spacedBy(8.dp), Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     Button(
                         onClick = { viewModel.startAddressHunt(RemoteButton.POWER, exhaustive) },
                         enabled = hasIr && !finder.running,
@@ -147,7 +150,7 @@ fun SetupScreen(viewModel: RemoteViewModel) {
                         enabled = hasIr && !finder.running,
                     ) { Text("Search Vol +") }
                 }
-                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Exhaustive (all 8-bit addresses — slow)", color = SyinixTextDim)
                     Switch(checked = exhaustive, onCheckedChange = { exhaustive = it })
                 }
@@ -166,7 +169,7 @@ fun SetupScreen(viewModel: RemoteViewModel) {
 
         // ---------- 4. Profile ----------
         Card(colors = CardDefaults.cardColors(containerColor = SyinixSurface)) {
-            Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("3 · Active code profile", color = SyinixTextDim)
                 profiles.forEach { p ->
                     FilterChip(
@@ -186,7 +189,7 @@ fun SetupScreen(viewModel: RemoteViewModel) {
                 } else {
                     OutlinedButton(onClick = { viewModel.resetLearnedCodes() }) { Text("Delete learned codes") }
                 }
-                Row(Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Key("Test Power", { viewModel.testActiveProfile(RemoteButton.POWER) }, size = 96.dp)
                     Key(
                         "Test Vol +",
@@ -199,7 +202,7 @@ fun SetupScreen(viewModel: RemoteViewModel) {
 
         // ---------- 5. Learn single buttons ----------
         Card(colors = CardDefaults.cardColors(containerColor = SyinixSurface)) {
-            Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("4 · Learn the buttons that don't work", color = SyinixTextDim)
                 Text(
                     "Once the address is right, each button only needs its command byte. Tap a button, watch the " +
@@ -221,7 +224,7 @@ fun SetupScreen(viewModel: RemoteViewModel) {
 
         // ---------- 6. Manual code ----------
         Card(colors = CardDefaults.cardColors(containerColor = SyinixSurface)) {
-            Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("5 · Send a code you looked up yourself", color = SyinixTextDim)
                 OutlinedTextField(
                     value = customCode,
@@ -253,7 +256,7 @@ fun SetupScreen(viewModel: RemoteViewModel) {
 @Composable
 private fun FinderCard(finder: FinderUi, viewModel: RemoteViewModel) {
     Card(colors = CardDefaults.cardColors(containerColor = SyinixSurface)) {
-        Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("🔎 Searching for ${finder.button?.label ?: "code"}…", color = SyinixGreen)
             Text(
                 "Sending ${finder.current?.label() ?: "—"}   (${finder.step}/${finder.total}, ${finder.percent}%)",
@@ -269,14 +272,14 @@ private fun FinderCard(finder: FinderUi, viewModel: RemoteViewModel) {
             if (finder.lastSendOk == false) {
                 Text("⚠ Some sends failed — check that nothing covers the phone's IR emitter.", color = SyinixRed)
             }
-            Row(Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     onClick = { viewModel.finderHit() },
                     colors = ButtonDefaults.buttonColors(containerColor = SyinixGreen),
                 ) { Text("It worked!") }
                 OutlinedButton(onClick = { viewModel.finderAdvance() }) { Text("Next") }
             }
-            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("Auto-advance every 1.4 s", color = SyinixTextDim)
                 Switch(checked = finder.auto, onCheckedChange = { viewModel.toggleAutoAdvance() })
             }

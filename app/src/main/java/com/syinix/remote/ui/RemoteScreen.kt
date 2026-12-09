@@ -119,7 +119,7 @@ fun RemoteScreen(viewModel: RemoteViewModel, onGoSetup: () -> Unit) {
         Spacer(Modifier.height(8.dp))
 
         // Top row
-        Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             Key("⏻", { viewModel.press(RemoteButton.POWER) }, size = 60.dp, background = SyinixRed, fontSize = 22,
                 enabled = ready(RemoteButton.POWER))
             Key("Source", { viewModel.press(RemoteButton.SOURCE) }, size = 60.dp, background = SyinixSurface,
@@ -133,9 +133,9 @@ fun RemoteScreen(viewModel: RemoteViewModel, onGoSetup: () -> Unit) {
 
         // Volume | D-Pad | Channel
         Row(
-            Modifier.fillMaxWidth(),
-            Alignment.CenterVertically,
-            Arrangement.SpaceBetween,
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Key("Vol +", { viewModel.press(RemoteButton.VOLUME_UP) }, size = 58.dp, repeatOnLongPress = true,
@@ -173,7 +173,7 @@ fun RemoteScreen(viewModel: RemoteViewModel, onGoSetup: () -> Unit) {
         Spacer(Modifier.height(16.dp))
 
         // Media row
-        Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             Key("⏮", { viewModel.press(RemoteButton.MEDIA_PREVIOUS) }, size = 52.dp, background = SyinixSurface, fontSize = 18,
                 enabled = ready(RemoteButton.MEDIA_PREVIOUS))
             Key("⏪", { viewModel.press(RemoteButton.MEDIA_REWIND) }, size = 52.dp, background = SyinixSurface, fontSize = 18,
@@ -188,7 +188,7 @@ fun RemoteScreen(viewModel: RemoteViewModel, onGoSetup: () -> Unit) {
         Spacer(Modifier.height(12.dp))
 
         // Colour buttons
-        Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             Key("●", { viewModel.press(RemoteButton.RED) }, size = 44.dp, background = SyinixRed, fontSize = 16,
                 enabled = ready(RemoteButton.RED))
             Key("●", { viewModel.press(RemoteButton.GREEN) }, size = 44.dp, background = SyinixGreen, fontSize = 16,
@@ -201,7 +201,7 @@ fun RemoteScreen(viewModel: RemoteViewModel, onGoSetup: () -> Unit) {
         Spacer(Modifier.height(12.dp))
 
         // Android-only shortcuts: always grey in IR mode.
-        Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             Key("YouTube", { viewModel.press(RemoteButton.YOUTUBE) }, size = 64.dp, background = SyinixRed, fontSize = 11,
                 enabled = ready(RemoteButton.YOUTUBE))
             Key("Netflix", { viewModel.press(RemoteButton.NETFLIX) }, size = 64.dp, background = SyinixSurface, fontSize = 11,
@@ -226,7 +226,7 @@ fun RemoteScreen(viewModel: RemoteViewModel, onGoSetup: () -> Unit) {
             )
         }
         Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             Key(
                 "⌨ Keyboard",
                 { showKeyboard = true },
@@ -249,7 +249,7 @@ fun RemoteScreen(viewModel: RemoteViewModel, onGoSetup: () -> Unit) {
                 listOf(RemoteButton.EXIT, RemoteButton.NUM_0, RemoteButton.ENTER),
             )
             rows.forEach { row ->
-                Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     row.forEach { btn ->
                         Key(btn.label, { viewModel.press(btn) }, size = 56.dp, enabled = ready(btn))
                     }
