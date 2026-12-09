@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.SyinixRemote" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/syinix_bg</item>
+        <item name="android:statusBarColor">@color/syinix_bg</item>
+        <item name="android:navigationBarColor">@color/syinix_bg</item>
+    </style>
+</resources>
